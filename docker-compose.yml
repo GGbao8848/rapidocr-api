@@ -2,17 +2,19 @@ services:
   ocr:
     build: .
     ports:
-      - "${BIND_ADDRESS:-127.0.0.1}:${OCR_PORT:-18547}:18547"
+      - "${BIND_ADDRESS:-0.0.0.0}:${OCR_PORT:-18547}:18547"
     environment:
-      WORKERS: "${WORKERS:-2}"
+      WEB_CONCURRENCY: "${WORKERS:-16}"
       TZ: Asia/Shanghai
       det_model_path: "${det_model_path:-}"
       cls_model_path: "${cls_model_path:-}"
       rec_model_path: "${rec_model_path:-}"
     volumes:
       - ./models:/models:ro,z
-    cpus: ${CPU_LIMIT:-2}
-    mem_limit: ${MEM_LIMIT:-4g}
+    # CFS quota keeps the same upper bound on hosts with fewer cores.
+    cpu_period: 100000
+    cpu_quota: ${CPU_LIMIT:-16}00000
+    mem_limit: ${MEM_LIMIT:-16g}
     pids_limit: -1
     restart: unless-stopped
     healthcheck:
