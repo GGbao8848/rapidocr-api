@@ -1,0 +1,20 @@
+# Only track deployable source and documentation.
+/*
+!/.gitignore
+!/.dockerignore
+!/.env.example
+!/LICENSE
+!/README.md
+!/Dockerfile
+!/docker-compose.yml
+!/requirements.txt
+!/start.sh
+!/app/
+!/models/
+!/examples/
+/app/*
+!/app/main.py
+/models/*
+!/models/checksums
+/examples/*
+!/examples/ocr.sh

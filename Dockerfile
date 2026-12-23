@@ -1,0 +1,13 @@
+FROM docker.io/library/python:3.12-slim
+WORKDIR /srv
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+COPY requirements.txt .
+# RapidOCR declares GUI OpenCV. The lock file substitutes its headless build.
+RUN pip install --no-cache-dir --no-deps -r requirements.txt
+COPY models/checksums .
+RUN python -c 'from rapidocr import RapidOCR; RapidOCR()' && \
+    cd "$(python -c 'import rapidocr; print(rapidocr.__path__[0])')" && \
+    sha256sum -c /srv/checksums
+COPY app/main.py app/main.py
+EXPOSE 18547
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port 18547 --workers \"${WORKERS:-2}\""]
